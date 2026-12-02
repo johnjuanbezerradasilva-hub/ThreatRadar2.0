@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <math.h>
 
-MYMODCFG(local.threatradar, ThreatRadar, 1.0, user)
+MYMODCFG(local.threatradar, ThreatRadar, 1.1, user)
 
 // ===================== AJUSTES (edite aqui) =====================
 // ETAPA 1 = so detecta as ameacas e mostra "AMEACAS: N" quando o numero muda
@@ -14,7 +14,8 @@ MYMODCFG(local.threatradar, ThreatRadar, 1.0, user)
 #define RADIUS        100.0f
 #define SCAN_MS       250
 #define MAX_THREATS   12
-#define BLIP_COLOUR   0
+#define BLIP_COLOUR   0        // 0 = vermelho
+#define BLIP_SIZE     3        // tamanho do ponto no minimapa (tente 2, 3, 4 ou 5)
 #define SHOW_MESSAGE  1
 // ================================================================
 
@@ -27,6 +28,7 @@ typedef uint8_t (*IsAlive_t)(void* ped);
 typedef void*   (*FindActiveTask_t)(void* taskMgr, int type);
 typedef int     (*SetEntityBlip_t)(int type, int handle, unsigned colour, int display, char* name);
 typedef void    (*ClearBlipForEntity_t)(int type, int handle);
+typedef void    (*ChangeBlipScale_t)(int blip, int scale);
 typedef void    (*Help_t)(const char*, uint16_t*, bool, bool, bool, unsigned);
 
 static GetPedRefI_t         GetPedRef;
@@ -34,6 +36,7 @@ static IsAlive_t            IsAlive;
 static FindActiveTask_t     FindActiveTaskByType;
 static SetEntityBlip_t      SetEntityBlip;
 static ClearBlipForEntity_t ClearBlipForEntity;
+static ChangeBlipScale_t    ChangeBlipScale;
 static Help_t               SetHelpMessage;
 static uint32_t*            g_timeMs  = nullptr;
 static uint8_t**            g_pedPool = nullptr;
@@ -141,7 +144,8 @@ DECL_HOOKv(PlayerPed_ProcessControl, void* self)
         bool has = false;
         for(int b = 0; b < g_nBlipped; ++b) if(g_blipped[b] == threats[t]) has = true;
         if(has || g_nBlipped >= MAX_THREATS) continue;
-        SetEntityBlip(2, threats[t], BLIP_COLOUR, 2, g_blipName);
+        int blip = SetEntityBlip(2, threats[t], BLIP_COLOUR, 2, g_blipName);
+        if(blip != -1) ChangeBlipScale(blip, BLIP_SIZE);
         g_blipped[g_nBlipped++] = threats[t];
     }
 #endif
@@ -162,7 +166,8 @@ extern "C" void OnModLoad()
 #if STAGE >= 2
     SetEntityBlip      = (SetEntityBlip_t)aml->GetSym(h, "_ZN6CRadar13SetEntityBlipE9eBlipTypeij12eBlipDisplayPc");
     ClearBlipForEntity = (ClearBlipForEntity_t)aml->GetSym(h, "_ZN6CRadar18ClearBlipForEntityE9eBlipTypei");
-    if(!SetEntityBlip || !ClearBlipForEntity) return;
+    ChangeBlipScale    = (ChangeBlipScale_t)aml->GetSym(h, "_ZN6CRadar15ChangeBlipScaleEii");
+    if(!SetEntityBlip || !ClearBlipForEntity || !ChangeBlipScale) return;
 #endif
     if(!GetPedRef || !IsAlive || !FindActiveTaskByType || !SetHelpMessage || !g_timeMs || !g_pedPool || !pc) return;
 
