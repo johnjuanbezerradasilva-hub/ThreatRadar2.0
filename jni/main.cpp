@@ -16,7 +16,7 @@ MYMODCFG(local.threatradar, ThreatRadar, 1.1, user)
 #define MAX_THREATS   12
 #define BLIP_COLOUR   0        // 0 = vermelho
 #define BLIP_SIZE     3        // tamanho do ponto no minimapa (tente 2, 3, 4 ou 5)
-#define SHOW_MESSAGE  1
+#define SHOW_MESSAGE  0
 // ================================================================
 
 #define TASK_KILL_PED_ON_FOOT          1000
