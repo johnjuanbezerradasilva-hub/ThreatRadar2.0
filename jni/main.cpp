@@ -10,7 +10,7 @@ MYMODCFG(local.threatradar, ThreatRadar, 1.0, user)
 // ===================== AJUSTES (edite aqui) =====================
 // ETAPA 1 = so detecta as ameacas e mostra "AMEACAS: N" quando o numero muda
 // ETAPA 2 = + mostra o icone vermelho de cada ameaca no minimapa
-#define STAGE         1
+#define STAGE         2
 #define RADIUS        100.0f
 #define SCAN_MS       250
 #define MAX_THREATS   12
